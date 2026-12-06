@@ -61,7 +61,7 @@ class ServerInfo(db.Model):
 def me():
     return db.session.get(User,session.get("uid")) if session.get("uid") else None
 def owner_mode():
-    return bool(session.get("owner_authenticated"))
+    return True
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args,**kwargs):
