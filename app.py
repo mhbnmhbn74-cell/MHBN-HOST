@@ -18,7 +18,6 @@ app.config.update(
 )
 db=SQLAlchemy(app)
 AGENT_TOKEN=os.environ.get("AGENT_TOKEN","")
-OWNER_PASSWORD=os.environ.get("NL","")
 PAPER_UA="MHBN-HOST/3.0 (Paper server manager)"
 
 class User(db.Model):
@@ -61,17 +60,19 @@ class ServerInfo(db.Model):
 def me():
     return db.session.get(User,session.get("uid")) if session.get("uid") else None
 def owner_mode():
+    # Owner panel is intentionally open: no password or login required.
     return True
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args,**kwargs):
-        if not me(): return redirect(url_for("login"))
+        # Public Owner mode also permits access to server management routes.
+        if not me() and not owner_mode():
+            return redirect(url_for("login"))
         return fn(*args,**kwargs)
     return wrapper
 def owner_required(fn):
     @wraps(fn)
     def wrapper(*args,**kwargs):
-        if not owner_mode(): return redirect(url_for("owner_login"))
         return fn(*args,**kwargs)
     return wrapper
 def can_manage(server):
@@ -134,19 +135,13 @@ def logout():
 
 @app.route("/owner/login",methods=["GET","POST"])
 def owner_login():
-    if request.method=="POST":
-        supplied=request.form.get("password","")
-        if OWNER_PASSWORD and secrets.compare_digest(supplied,OWNER_PASSWORD):
-            session.clear();session["owner_authenticated"]=True
-            return redirect(url_for("owner_panel"))
-        flash("Mật khẩu Owner không đúng hoặc chưa được cấu hình trên Render.")
-    return render_template("owner_login.html")
+    # Backward-compatible route: send old Owner login links straight to panel.
+    return redirect(url_for("owner_panel"))
 
 @app.route("/owner/logout")
-@owner_required
 def owner_logout():
-    session.clear()
-    return redirect(url_for("login"))
+    # Owner mode has no authentication session to log out from.
+    return redirect(url_for("owner_panel"))
 
 @app.route("/user")
 @login_required
