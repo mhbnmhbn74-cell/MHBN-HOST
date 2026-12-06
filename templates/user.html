@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero"><div><p class="eyebrow">PLAYER HOSTING</p><h1>Máy chủ của bạn<span class="dot">.</span></h1><p class="muted">Tạo Paper server riêng. Máy chủ sẽ tự xuất hiện trong bảng Owner sau khi gửi yêu cầu.</p></div><div class="hero-icon">▦</div></section>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">NEW INSTANCE</p><h2>＋ Tạo server Paper</h2></div><span class="ram-pill">3.5 GB RAM</span></div>
+<form method="post" action="/create" class="create-grid">
+<label>Tên server<input name="name" maxlength="48" placeholder="My Survival" required></label>
+<label>Phiên bản Paper<select id="paper-version" name="version"><option value="1.21.11">1.21.11</option></select><small id="version-hint">Đang tải danh sách Paper...</small></label>
+<label>Chế độ chơi<select name="gamemode"><option value="survival">Survival</option><option value="creative">Creative</option><option value="adventure">Adventure</option><option value="spectator">Spectator</option></select></label>
+<label>Độ khó<select name="difficulty"><option value="normal">Normal</option><option value="easy">Easy</option><option value="hard">Hard</option><option value="peaceful">Peaceful</option></select></label>
+<label>Số người chơi tối đa<input type="number" name="max_players" min="1" max="100" value="20"></label>
+<div class="ram-info"><span>RAM mặc định</span><b>3.5 GB</b><small>Owner có thể điều chỉnh</small></div>
+<label class="checkline"><input type="checkbox" name="online_mode" checked><span><b>Online mode</b><small>Xác thực tài khoản Minecraft chính thức</small></span></label>
+<label class="checkline eula"><input type="checkbox" name="eula" value="yes" required><span><b>Tôi đã đọc và đồng ý Minecraft EULA</b><small>Cần xác nhận trước khi tạo server</small></span></label>
+<div class="form-actions"><button class="primary">Tạo server & tải Paper <span>→</span></button></div>
+</form></section>
+<section class="list-head"><div><p class="eyebrow">YOUR INSTANCES</p><h2>Server đã tạo</h2></div><span class="count">{{servers|length}} server</span></section>
+<div class="server-grid">{% for s in servers %}<a class="server-card" href="/server/{{s.id}}"><div class="server-top"><span class="server-cube">▦</span><span class="status">{{s.status}}</span></div><h3>{{s.name}}</h3><p>Paper {{s.version}}</p><div class="server-meta"><span>RAM {{s.ram}} GB</span><span>Port {{s.port}}</span></div><small>ID {{s.id}}</small></a>{% else %}<div class="empty"><div>▦</div><b>Chưa có server nào</b><p>Tạo server đầu tiên ở phía trên.</p></div>{% endfor %}</div>
+<script>
+fetch('/api/paper/versions').then(r=>r.json()).then(d=>{let s=document.getElementById('paper-version');let old=s.value;s.innerHTML='';(d.versions||['1.21.11']).forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o)});if([...s.options].some(o=>o.value===old))s.value=old;document.getElementById('version-hint').textContent=d.fallback?'Không tải được danh sách mới; đang dùng danh sách dự phòng.':'Danh sách lấy từ PaperMC.'}).catch(()=>{document.getElementById('version-hint').textContent='Không tải được danh sách PaperMC.'});
+</script>
+{% endblock %}

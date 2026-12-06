@@ -1,0 +1,4 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MHBN HOST</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"></head><body>
+<nav><a class="brand" href="/">❄ MHBN HOST</a><div class="navlinks">{% if me %}<a href="/user">Máy chủ của tôi</a>{% endif %}<a class="owner-link" href="/owner/login">OWNER</a>{% if me %}<span class="nav-user">{{me.username}}</span><a href="/logout">Đăng xuất</a>{% elif owner_mode %}<a href="/owner/logout">Thoát Owner</a>{% endif %}</div></nav>
+<main>{% with ms=get_flashed_messages() %}{% for m in ms %}<div class="notice">{{m}}</div>{% endfor %}{% endwith %}{% block body %}{% endblock %}</main>
+<footer>MHBN HOST 3.0 · PaperMC · User-created servers</footer></body></html>
