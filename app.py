@@ -18,7 +18,7 @@ app.config.update(
 )
 db=SQLAlchemy(app)
 AGENT_TOKEN=os.environ.get("AGENT_TOKEN","")
-OWNER_PASSWORD=os.environ.get("OWNER_PASSWORD","")
+OWNER_PASSWORD=os.environ.get("NL","")
 PAPER_UA="MHBN-HOST/3.0 (Paper server manager)"
 
 class User(db.Model):
