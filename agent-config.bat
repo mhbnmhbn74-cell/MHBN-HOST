@@ -1,0 +1,7 @@
+@echo off
+chcp 65001 >nul
+set FROSTHOST_URL=https://YOUR-RENDER-SERVICE.onrender.com
+set AGENT_TOKEN=PASTE_THE_EXACT_AGENT_TOKEN_FROM_RENDER
+set FROSTHOST_ROOT=D:\MHBN-HOST\SERVERS
+python agent.py
+pause
